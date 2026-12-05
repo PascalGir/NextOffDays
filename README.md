@@ -13,6 +13,7 @@ Publiée avec GitHub Pages depuis la branche `main` (fichier `index.html` à la 
 
 | Version | Date | Changements |
 |---|---|---|
+| 1.3.0 | 05.12.2026 19:18 | « À prendre » : retrait des catégories Vêtements et Toilette & pharmacie |
 | 1.2.1 | 05.12.2026 19:16 | Version et date écrites directement dans la page (visibles sans script) |
 | 1.2.0 | 05.12.2026 19:15 | Numéro de version et date de mise à jour en bas de page |
 | 1.1.0 | 05.12.2026 19:12 | Sections « À faire ou acheter là-bas » et « À acheter pour le retour » |
