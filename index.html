@@ -75,17 +75,13 @@
 
 <main id="lists"></main>
 
+<!-- Version du site : mettre à jour cette ligne à chaque modification (historique dans README.md) -->
 <footer>
-  <p class="version" id="version"></p>
+  <p class="version" id="version">Version 1.2.1 · mise à jour le 05.12.2026 19:16</p>
   <p>Les cases cochées et tes ajouts sont enregistrés dans ce navigateur uniquement.</p>
 </footer>
 
 <script>
-// Version du site : à mettre à jour à chaque modification (voir l'historique dans README.md)
-const SITE_VERSION = "1.2.0";
-const SITE_UPDATED = "05.12.2026 19:15";
-document.getElementById("version").textContent = `Version ${SITE_VERSION} · mise à jour le ${SITE_UPDATED}`;
-
 const DEFAULT_LIST = {
   "✅ À faire": {
     "Quelques semaines avant": ["Réserver transport et hébergement", "Vérifier la validité des papiers",
