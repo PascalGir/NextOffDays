@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mes prochaines vacances – To-do</title>
+<style>
+  :root {
+    --bg: #f6f3ee; --card: #ffffff; --ink: #1f2a2e; --muted: #6b7a80;
+    --accent: #0f7c78; --accent-soft: #d8efed; --line: #e4ded5; --done: #9aa6aa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.45;
+  }
+  header { padding: 2.5rem 1.25rem 1.5rem; max-width: 1100px; margin: 0 auto; }
+  h1 { margin: 0 0 .25rem; font-size: clamp(1.8rem, 4vw, 2.6rem); letter-spacing: -.02em; }
+  .sub { margin: 0; color: var(--muted); }
+  .bar { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-top: 1.25rem; }
+  .progress { flex: 1 1 240px; height: 10px; background: var(--line); border-radius: 99px; overflow: hidden; }
+  .progress > div { height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+  .count { font-variant-numeric: tabular-nums; color: var(--muted); min-width: 8ch; }
+  button {
+    font: inherit; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    padding: .45rem .85rem; border-radius: 8px; cursor: pointer;
+  }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  main {
+    max-width: 1100px; margin: 0 auto; padding: 0 1.25rem 3rem;
+    display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 1rem 1.1rem; }
+  section h2 { margin: 0 0 .6rem; font-size: 1.1rem; display: flex; justify-content: space-between; align-items: baseline; }
+  section h2 small { color: var(--muted); font-weight: 400; font-size: .85rem; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { display: flex; align-items: center; gap: .6rem; padding: .3rem 0; border-bottom: 1px dashed var(--line); }
+  li:last-child { border-bottom: none; }
+  li label { flex: 1; cursor: pointer; display: flex; gap: .6rem; align-items: center; }
+  input[type=checkbox] { flex-shrink: 0; width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+  li.checked label span { color: var(--done); text-decoration: line-through; }
+  .del { border: none; background: none; color: var(--muted); padding: 0 .3rem; font-size: 1.1rem; }
+  .del:hover { color: #b3261e; }
+  form { display: flex; gap: .4rem; margin-top: .7rem; }
+  form input {
+    flex: 1; min-width: 0; font: inherit; padding: .4rem .6rem; border: 1px solid var(--line); border-radius: 8px;
+  }
+  form input:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+  h2.group { grid-column: 1 / -1; margin: 1rem 0 0; font-size: 1.4rem; }
+  footer { text-align: center; color: var(--muted); font-size: .85rem; padding-bottom: 2rem; }
+  @media print {
+    body { background: #fff; }
+    .bar button, form, .del, footer { display: none; }
+    main { display: block; columns: 2; column-gap: 1.5rem; padding: 0; }
+    section { break-inside: avoid; border: none; padding: 0 0 1rem; }
+    li { padding: .15rem 0; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>🧳 Mes prochaines vacances</h1>
+  <p class="sub">Ce qu'il reste à faire et à prendre avant de partir. Coche au fur et à mesure, ajoute tes propres tâches.</p>
+  <div class="bar">
+    <div class="progress" aria-hidden="true"><div id="progress"></div></div>
+    <span class="count" id="count">0 / 0</span>
+    <button type="button" id="uncheck">Tout décocher</button>
+    <button type="button" id="reset">Liste d'origine</button>
+    <button type="button" class="primary" onclick="window.print()">Imprimer</button>
+  </div>
+</header>
+
+<main id="lists"></main>
+
+<footer>Les cases cochées et tes ajouts sont enregistrés dans ce navigateur uniquement.</footer>
+
+<script>
+const DEFAULT_LIST = {
+  "✅ À faire": {
+    "Quelques semaines avant": ["Réserver transport et hébergement", "Vérifier la validité des papiers",
+      "Souscrire / vérifier l'assurance voyage", "Prévoir qui garde les plantes / animaux", "Poser les congés"],
+    "La semaine d'avant": ["Payer les factures en cours", "Faire une lessive", "Préparer la passation au travail",
+      "Télécharger cartes et billets sur le téléphone", "Prévenir la banque si voyage à l'étranger"],
+    "La veille / le jour J": ["Activer la réponse d'absence (mail)", "Vider le frigo et sortir les poubelles",
+      "Débrancher les appareils", "Fermer fenêtres et volets", "Couper l'eau si absence longue", "Vérifier les clés"]
+  },
+  "🧳 À prendre": {
+    "Documents & argent": ["Carte d'identité / passeport", "Billets de transport", "Confirmation d'hébergement",
+      "Carte d'assurance maladie", "Carte bancaire + un peu d'espèces", "Permis de conduire"],
+    "Vêtements": ["Sous-vêtements", "Chaussettes", "T-shirts", "Pantalons / shorts", "Pull ou polaire",
+      "Veste de pluie", "Pyjama", "Maillot de bain", "Chaussures confortables"],
+    "Toilette & pharmacie": ["Trousse de toilette", "Crème solaire", "Médicaments habituels", "Antidouleur",
+      "Pansements", "Lunettes / lentilles"],
+    "Électronique": ["Téléphone + chargeur", "Batterie externe", "Adaptateur de prise", "Écouteurs"],
+    "Divers": ["Lunettes de soleil", "Gourde", "Sac à dos de journée", "Clés de la maison", "Snacks pour le trajet"]
+  }
+};
+const STORE_KEY = "nextoffdays-v2";
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return fresh();
+}
+function fresh() {
+  const data = {};
+  for (const [group, cats] of Object.entries(DEFAULT_LIST)) {
+    data[group] = {};
+    for (const [cat, items] of Object.entries(cats)) data[group][cat] = items.map(t => ({ t, c: false }));
+  }
+  return data;
+}
+function save() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+let state = load();
+const root = document.getElementById("lists");
+
+function render() {
+  root.innerHTML = "";
+  let total = 0, done = 0;
+  for (const [group, cats] of Object.entries(state)) {
+  const gh = document.createElement("h2");
+  gh.className = "group"; gh.textContent = group;
+  root.appendChild(gh);
+  for (const [cat, items] of Object.entries(cats)) {
+    const sec = document.createElement("section");
+    const h2 = document.createElement("h2");
+    const nDone = items.filter(i => i.c).length;
+    h2.textContent = cat;
+    const small = document.createElement("small");
+    small.textContent = `${nDone}/${items.length}`;
+    h2.appendChild(small);
+    sec.appendChild(h2);
+
+    const ul = document.createElement("ul");
+    items.forEach((item, idx) => {
+      total++; if (item.c) done++;
+      const li = document.createElement("li");
+      if (item.c) li.className = "checked";
+      const label = document.createElement("label");
+      const cb = document.createElement("input");
+      cb.type = "checkbox"; cb.checked = item.c;
+      cb.addEventListener("change", () => { item.c = cb.checked; save(); render(); });
+      const span = document.createElement("span");
+      span.textContent = item.t;
+      label.append(cb, span);
+      const del = document.createElement("button");
+      del.className = "del"; del.type = "button"; del.title = "Retirer"; del.textContent = "×";
+      del.setAttribute("aria-label", `Retirer ${item.t}`);
+      del.addEventListener("click", () => { items.splice(idx, 1); save(); render(); });
+      li.append(label, del);
+      ul.appendChild(li);
+    });
+    sec.appendChild(ul);
+
+    const form = document.createElement("form");
+    const input = document.createElement("input");
+    input.placeholder = "Ajouter…";
+    input.setAttribute("aria-label", `Ajouter dans ${cat}`);
+    const add = document.createElement("button");
+    add.type = "submit"; add.textContent = "+";
+    form.append(input, add);
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      const v = input.value.trim();
+      if (!v) return;
+      items.push({ t: v, c: false }); save(); render();
+      root.querySelector(`input[aria-label="Ajouter dans ${cat}"]`)?.focus();
+    });
+    sec.appendChild(form);
+    root.appendChild(sec);
+  }
+  }
+  document.getElementById("count").textContent = `${done} / ${total}`;
+  document.getElementById("progress").style.width = total ? `${(done / total) * 100}%` : "0";
+}
+
+document.getElementById("uncheck").addEventListener("click", () => {
+  for (const cats of Object.values(state)) for (const items of Object.values(cats)) items.forEach(i => i.c = false);
+  save(); render();
+});
+document.getElementById("reset").addEventListener("click", () => {
+  if (!confirm("Revenir à la liste d'origine ? Tes ajouts et coches seront effacés.")) return;
+  state = fresh(); save(); render();
+});
+
+render();
+</script>
+</body>
+</html>
