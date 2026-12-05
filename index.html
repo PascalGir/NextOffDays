@@ -69,6 +69,7 @@
     <span class="count" id="count">0 / 0</span>
     <button type="button" id="uncheck">Tout décocher</button>
     <button type="button" id="reset">Liste d'origine</button>
+    <button type="button" id="share">📲 Envoyer vers un autre appareil</button>
     <button type="button" class="primary" onclick="window.print()">Imprimer</button>
   </div>
 </header>
@@ -77,8 +78,8 @@
 
 <!-- Version du site : mettre à jour cette ligne à chaque modification (historique dans README.md) -->
 <footer>
-  <p class="version" id="version">Version 1.3.0 · mise à jour le 05.12.2026 19:18</p>
-  <p>Les cases cochées et tes ajouts sont enregistrés dans ce navigateur uniquement.</p>
+  <p class="version" id="version">Version 1.4.0 · mise à jour le 05.12.2026 19:21</p>
+  <p>Les cases cochées et tes ajouts sont enregistrés dans ce navigateur. Pour les retrouver sur un autre appareil, utilise « Envoyer vers un autre appareil ».</p>
 </footer>
 
 <script>
@@ -215,6 +216,42 @@ function render() {
   document.getElementById("count").textContent = `${done} / ${total}`;
   document.getElementById("progress").style.width = total ? `${(done / total) * 100}%` : "0";
 }
+
+// --- Transfert entre appareils : la liste est encodée dans le lien (#sync=...) ---
+function encodeState(s) {
+  const bytes = new TextEncoder().encode(JSON.stringify(s));
+  let bin = ""; bytes.forEach(b => bin += String.fromCharCode(b));
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function decodeState(str) {
+  const bin = atob(str.replace(/-/g, "+").replace(/_/g, "/"));
+  return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))));
+}
+document.getElementById("share").addEventListener("click", async () => {
+  const url = location.href.split("#")[0] + "#sync=" + encodeState(state);
+  try {
+    if (navigator.share) { await navigator.share({ title: "Ma liste de vacances", url }); return; }
+  } catch (e) { if (e.name === "AbortError") return; }
+  try {
+    await navigator.clipboard.writeText(url);
+    alert("Lien copié ! Envoie-le-toi (message, mail, AirDrop…) et ouvre-le sur l'autre appareil.");
+  } catch (e) {
+    prompt("Copie ce lien et ouvre-le sur l'autre appareil :", url);
+  }
+});
+(function importFromLink() {
+  const m = location.hash.match(/^#sync=(.+)$/);
+  if (!m) return;
+  history.replaceState(null, "", location.pathname + location.search);
+  try {
+    const received = mergeDefaults(decodeState(m[1]));
+    if (confirm("Remplacer la liste de cet appareil par celle reçue ?")) {
+      state = received; save(); render();
+    }
+  } catch (e) {
+    alert("Ce lien de transfert est incomplet ou abîmé.");
+  }
+})();
 
 document.getElementById("uncheck").addEventListener("click", () => {
   for (const cats of Object.values(state)) for (const items of Object.values(cats)) items.forEach(i => i.c = false);
