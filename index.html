@@ -61,7 +61,7 @@
 <body>
 <header>
   <h1>🧳 Mes prochaines vacances</h1>
-  <p class="sub">Ce qu'il reste à faire et à prendre avant de partir. Coche au fur et à mesure, ajoute tes propres tâches.</p>
+  <p class="sub">Ce qu'il reste à faire et à prendre avant de partir, sur place et pour le retour. Coche au fur et à mesure, ajoute tes propres tâches.</p>
   <div class="bar">
     <div class="progress" aria-hidden="true"><div id="progress"></div></div>
     <span class="count" id="count">0 / 0</span>
@@ -94,6 +94,16 @@ const DEFAULT_LIST = {
       "Pansements", "Lunettes / lentilles"],
     "Électronique": ["Téléphone + chargeur", "Batterie externe", "Adaptateur de prise", "Écouteurs"],
     "Divers": ["Lunettes de soleil", "Gourde", "Sac à dos de journée", "Clés de la maison", "Snacks pour le trajet"]
+  },
+  "📍 À faire ou acheter là-bas": {
+    "À faire": ["Repérer supermarché et pharmacie", "Réserver les visites / activités", "Restaurants à tester",
+      "Vérifier les horaires des transports locaux"],
+    "À acheter": ["Eau et courses de base", "Carte SIM / eSIM locale", "Crème solaire si oubliée",
+      "Tickets de transport / pass"]
+  },
+  "🛍️ À acheter pour le retour": {
+    "Souvenirs & cadeaux": ["Souvenirs pour la famille", "Petit cadeau pour les collègues", "Spécialités locales à ramener"],
+    "Pour la maison au retour": ["Pain, lait, de quoi manger le soir du retour", "Produits frais pour les premiers jours"]
   }
 };
 const STORE_KEY = "nextoffdays-v2";
@@ -101,9 +111,19 @@ const STORE_KEY = "nextoffdays-v2";
 function load() {
   try {
     const raw = localStorage.getItem(STORE_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) return mergeDefaults(JSON.parse(raw));
   } catch (e) {}
   return fresh();
+}
+// Ajoute les groupes/catégories d'une nouvelle version de la page sans toucher aux données existantes
+function mergeDefaults(data) {
+  for (const [group, cats] of Object.entries(DEFAULT_LIST)) {
+    if (!data[group]) data[group] = {};
+    for (const [cat, items] of Object.entries(cats)) {
+      if (!data[group][cat]) data[group][cat] = items.map(t => ({ t, c: false }));
+    }
+  }
+  return data;
 }
 function fresh() {
   const data = {};
