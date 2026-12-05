@@ -48,10 +48,12 @@
   }
   form input:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
   h2.group { grid-column: 1 / -1; margin: 1rem 0 0; font-size: 1.4rem; }
+  footer p { margin: .2rem 0; }
+  footer .version { font-variant-numeric: tabular-nums; }
   footer { text-align: center; color: var(--muted); font-size: .85rem; padding-bottom: 2rem; }
   @media print {
     body { background: #fff; }
-    .bar button, form, .del, footer { display: none; }
+    .bar button, form, .del, footer p:not(.version) { display: none; }
     main { display: block; columns: 2; column-gap: 1.5rem; padding: 0; }
     section { break-inside: avoid; border: none; padding: 0 0 1rem; }
     li { padding: .15rem 0; }
@@ -73,9 +75,17 @@
 
 <main id="lists"></main>
 
-<footer>Les cases cochées et tes ajouts sont enregistrés dans ce navigateur uniquement.</footer>
+<footer>
+  <p class="version" id="version"></p>
+  <p>Les cases cochées et tes ajouts sont enregistrés dans ce navigateur uniquement.</p>
+</footer>
 
 <script>
+// Version du site : à mettre à jour à chaque modification (voir l'historique dans README.md)
+const SITE_VERSION = "1.2.0";
+const SITE_UPDATED = "05.12.2026 19:15";
+document.getElementById("version").textContent = `Version ${SITE_VERSION} · mise à jour le ${SITE_UPDATED}`;
+
 const DEFAULT_LIST = {
   "✅ À faire": {
     "Quelques semaines avant": ["Réserver transport et hébergement", "Vérifier la validité des papiers",
